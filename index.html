@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberGuard AI – Sikkerhetsvurdering</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0a0e1a;color:#e8eaf0;min-height:100vh}
+  a{color:inherit;text-decoration:none}
+  /* NAV */
+  nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 2rem;border-bottom:1px solid #1e2535;background:#0a0e1a;position:sticky;top:0;z-index:100}
+  .logo{font-size:18px;font-weight:600;color:#fff}
+  .logo span{color:#4f8ef7}
+  .nav-links{display:flex;gap:8px}
+  .nav-btn{padding:7px 16px;border:1px solid #1e2535;border-radius:8px;background:transparent;color:#aab;cursor:pointer;font-size:14px}
+  .nav-btn.active{background:#1a2540;color:#fff;border-color:#4f8ef7}
+  /* HERO */
+  .hero{text-align:center;padding:4rem 1rem 2rem}
+  .hero h1{font-size:2.4rem;font-weight:700;color:#fff;line-height:1.2;margin-bottom:1rem}
+  .hero h1 span{color:#4f8ef7}
+  .hero p{font-size:1rem;color:#7a8099;max-width:520px;margin:0 auto 2rem;line-height:1.7}
+  .hero-badge{display:inline-block;padding:5px 14px;border:1px solid #1e3a6e;border-radius:20px;background:#0f1829;color:#4f8ef7;font-size:12px;margin-bottom:1.5rem}
+  /* PAGES */
+  .page{display:none;max-width:680px;margin:0 auto;padding:0 1rem 4rem}
+  .page.active{display:block}
+  /* CARDS */
+  .card{background:#111827;border:1px solid #1e2535;border-radius:14px;padding:1.5rem;margin-bottom:1rem}
+  .card-title{font-size:15px;font-weight:600;color:#fff;margin-bottom:1rem}
+  /* FORM */
+  label{display:block;font-size:13px;color:#7a8099;margin-bottom:6px;margin-top:16px}
+  label:first-of-type{margin-top:0}
+  input,textarea,select{width:100%;padding:10px 14px;border:1px solid #1e2535;border-radius:8px;background:#0d1321;color:#e8eaf0;font-size:14px;font-family:inherit;outline:none;transition:border-color .2s}
+  input:focus,textarea:focus,select:focus{border-color:#4f8ef7}
+  textarea{resize:vertical;min-height:80px}
+  select option{background:#0d1321}
+  .btn{width:100%;margin-top:1.25rem;padding:12px;border:none;border-radius:8px;background:linear-gradient(135deg,#2563eb,#4f8ef7);color:#fff;font-size:15px;font-weight:600;cursor:pointer;transition:opacity .2s}
+  .btn:hover{opacity:.9}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  /* SCORE */
+  .score-wrap{text-align:center;padding:1.5rem 0}
+  .score-ring{width:120px;height:120px;border-radius:50%;border:6px solid;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 1rem}
+  .score-num{font-size:32px;font-weight:700}
+  .score-sub{font-size:11px;color:#7a8099}
+  .score-level{font-size:15px;font-weight:600;margin-bottom:.5rem}
+  .score-summary{font-size:14px;color:#7a8099;line-height:1.6;max-width:500px;margin:0 auto}
+  /* CATS */
+  .cat-row{margin-bottom:12px}
+  .cat-header{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+  .cat-name{font-size:13px;color:#aab;width:150px;flex-shrink:0}
+  .cat-bar-bg{flex:1;height:7px;background:#1e2535;border-radius:4px;overflow:hidden}
+  .cat-bar{height:100%;border-radius:4px;transition:width 1s ease}
+  .cat-score{font-size:13px;font-weight:600;width:36px;text-align:right}
+  .cat-comment{font-size:12px;color:#556;padding-left:160px;margin-bottom:4px}
+  /* SEND REPORT */
+  .send-box{background:#0d1321;border:1px solid #1e2535;border-radius:12px;padding:1.25rem;margin-top:1rem}
+  .send-title{font-size:14px;font-weight:600;color:#fff;margin-bottom:.75rem}
+  .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .btn-sm{padding:10px;border:1px solid #1e2535;border-radius:8px;background:#111827;color:#e8eaf0;font-size:14px;font-weight:500;cursor:pointer;transition:background .2s}
+  .btn-sm:hover{background:#1a2540}
+  .send-status{font-size:12px;color:#4f8ef7;margin-top:8px;min-height:18px}
+  /* DASHBOARD */
+  .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1rem}
+  .metric{background:#111827;border:1px solid #1e2535;border-radius:10px;padding:.75rem 1rem}
+  .metric-n{font-size:24px;font-weight:700}
+  .metric-l{font-size:12px;color:#7a8099;margin-top:2px}
+  .client-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #1e2535;font-size:14px}
+  .client-row:last-child{border-bottom:none}
+  .badge{padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600}
+  .badge-high{background:#0f2e1a;color:#4ade80}
+  .badge-mid{background:#2d1f00;color:#fbbf24}
+  .badge-low{background:#2d0f0f;color:#f87171}
+  /* PIN */
+  .pin-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;padding:3rem 1rem}
+  .pin-input{width:180px;text-align:center;font-size:22px;letter-spacing:10px;padding:10px}
+  /* LOADING */
+  .loading{text-align:center;padding:3rem;color:#7a8099}
+  .spinner{display:inline-block;width:22px;height:22px;border:2px solid #1e2535;border-top-color:#4f8ef7;border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle;margin-right:10px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  /* TOAST */
+  #toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#1a2540;border:1px solid #4f8ef7;color:#e8eaf0;padding:10px 22px;border-radius:10px;font-size:14px;z-index:999;display:none}
+  /* RESET */
+  .reset-btn{font-size:13px;color:#7a8099;background:none;border:none;cursor:pointer;text-decoration:underline;margin-top:.75rem}
+  /* FOOTER */
+  footer{text-align:center;padding:2rem;font-size:13px;color:#333;border-top:1px solid #1e2535}
+  /* RESPONSIVE */
+  @media(max-width:600px){.hero h1{font-size:1.7rem}.cat-comment{padding-left:0}.metrics{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Cyber<span>Guard</span> AI</div>
+  <div class="nav-links">
+    <button class="nav-btn active" onclick="showPage('client',this)">Vurdering</button>
+    <button class="nav-btn" onclick="showPage('dashboard',this)">Dashbord</button>
+  </div>
+</nav>
+
+<!-- CLIENT PAGE -->
+<div id="page-client" class="page active">
+  <div class="hero">
+    <div class="hero-badge">🛡️ AI-drevet sikkerhetsvurdering</div>
+    <h1>Vet du hvor sikker<br><span>bedriften din er?</span></h1>
+    <p>Fyll inn informasjon om bedriften din og få en detaljert AI-analyse av sikkerhetsnivået ditt på sekunder.</p>
+  </div>
+
+  <div id="api-key-banner" style="max-width:680px;margin:0 auto 1rem;padding:0 1rem">
+    <div style="background:#111827;border:1px solid #1e3a6e;border-radius:12px;padding:1rem 1.25rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span style="font-size:13px;color:#7a8099;flex-shrink:0">🔑 Groq API-nøkkel:</span>
+      <input type="password" id="apikey-input" placeholder="Lim inn din Groq API-nøkkel her..." style="flex:1;min-width:200px;padding:7px 12px;border:1px solid #1e2535;border-radius:8px;background:#0d1321;color:#e8eaf0;font-size:13px;font-family:inherit">
+      <button onclick="saveApiKey()" style="padding:7px 16px;border:none;border-radius:8px;background:#2563eb;color:#fff;font-size:13px;font-weight:600;cursor:pointer;flex-shrink:0">Lagre</button>
+      <span id="apikey-status" style="font-size:12px;color:#4ade80;display:none">✓ Lagret</span>
+    </div>
+  </div>
+
+  <div id="form-area">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div class="card-title">Bedriftsinformasjon</div>
+        <span id="lang-tag" style="font-size:11px;color:#7a8099">Norsk</span>
+      </div>
+      <label>Bedriftsnavn / Company name</label>
+      <input type="text" id="f-name" placeholder="Eks. Norsk Bedrift AS" oninput="detectLang()">
+      <label>Domenenavn / nettside</label>
+      <input type="text" id="f-domain" placeholder="eks. norsktbedrift.no">
+      <label>Antall ansatte</label>
+      <select id="f-size">
+        <option value="">Velg størrelse / Select size</option>
+        <option value="1-10">1–10 ansatte</option>
+        <option value="11-50">11–50 ansatte</option>
+        <option value="51-200">51–200 ansatte</option>
+        <option value="200+">200+ ansatte</option>
+      </select>
+      <label>Systemer og programvare som brukes</label>
+      <textarea id="f-systems" placeholder="Eks. Microsoft 365, Slack, SAP, egenutviklede systemer..." oninput="detectLang()"></textarea>
+      <label>Tidligere sikkerhetshendelser (valgfritt)</label>
+      <textarea id="f-incidents" placeholder="Eks. phishing-angrep, datainnbrudd, ransomware..."></textarea>
+      <button class="btn" id="analyze-btn" onclick="runAnalysis()">🔍 Analyser sikkerhet</button>
+    </div>
+  </div>
+
+  <div id="loading-area" style="display:none">
+    <div class="card loading">
+      <span class="spinner"></span><span id="loading-msg">Analyserer sikkerhetsprofil...</span>
+    </div>
+  </div>
+
+  <div id="result-area" style="display:none">
+    <div class="card" id="result-content"></div>
+    <div class="send-box">
+      <div class="send-title">📧 <span id="send-title-txt">Send rapport til klient</span></div>
+      <label id="email-lbl">E-postadresse til klient</label>
+      <input type="email" id="email-input" placeholder="klient@bedrift.no">
+      <div class="btn-row">
+        <button class="btn-sm" onclick="sendEmail()">✉️ <span id="send-btn-txt">Send rapport</span></button>
+        <button class="btn-sm" onclick="copyReport()">📋 <span id="copy-btn-txt">Kopier rapport</span></button>
+      </div>
+      <p class="send-status" id="send-status"></p>
+    </div>
+    <div style="text-align:center">
+      <button class="reset-btn" id="reset-btn" onclick="resetForm()">↺ Ny vurdering</button>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD PAGE -->
+<div id="page-dashboard" class="page">
+  <div style="max-width:680px;margin:0 auto;padding:2rem 1rem 4rem">
+    <div id="pin-area">
+      <div class="card pin-wrap">
+        <div style="font-size:36px">🔒</div>
+        <p style="color:#7a8099;font-size:14px">Skriv inn PIN for å få tilgang</p>
+        <input class="pin-input" type="password" id="pin-input" placeholder="••••" maxlength="4" oninput="checkPin()">
+        <p style="font-size:12px;color:#333">Standard PIN: 1234</p>
+      </div>
+    </div>
+    <div id="dash-area" style="display:none">
+      <div class="metrics">
+        <div class="metric"><div class="metric-n" id="d-total">0</div><div class="metric-l">Vurderinger totalt</div></div>
+        <div class="metric"><div class="metric-n" id="d-high" style="color:#4ade80">0</div><div class="metric-l">Lav risiko</div></div>
+        <div class="metric"><div class="metric-n" id="d-low" style="color:#f87171">0</div><div class="metric-l">Høy risiko</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Klientoversikt</div>
+        <div id="client-list"><p style="font-size:13px;color:#7a8099">Ingen vurderinger ennå.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>© 2026 CyberGuard AI · Sikkerhetsvurdering for norske bedrifter</footer>
+<div id="toast"></div>
+
+<script>
+let API_KEY = localStorage.getItem('groq_api_key') || '';
+
+const PIN = "1234";
+let lang = "no";
+let assessments = [];
+let lastResult = null;
+let lastFormData = null;
+
+function saveApiKey() {
+  const val = document.getElementById('apikey-input').value.trim();
+  if (!val) return;
+  localStorage.setItem('groq_api_key', val);
+  API_KEY = val;
+  const s = document.getElementById('apikey-status');
+  s.style.display = 'inline';
+  setTimeout(() => s.style.display = 'none', 2000);
+}
+
+window.addEventListener('load', () => {
+  const saved = localStorage.getItem('groq_api_key');
+  if (saved) { API_KEY = saved; document.getElementById('apikey-input').value = saved; }
+});
+
+function showPage(p, btn) {
+  document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(x => x.classList.remove('active'));
+  document.getElementById('page-' + p).classList.add('active');
+  btn.classList.add('active');
+}
+
+function detectLang() {
+  const txt = (document.getElementById('f-name').value + ' ' + document.getElementById('f-systems').value).toLowerCase();
+  const enWords = ['the','and','our','we','use','company','employees','system','have','been','with','for','software'];
+  lang = enWords.filter(w => txt.includes(w)).length >= 2 ? 'en' : 'no';
+  document.getElementById('lang-tag').textContent = lang === 'en' ? 'English detected' : 'Norsk';
+  const isEn = lang === 'en';
+  document.getElementById('analyze-btn').textContent = isEn ? '🔍 Analyze security' : '🔍 Analyser sikkerhet';
+  document.getElementById('send-title-txt').textContent = isEn ? 'Send report to client' : 'Send rapport til klient';
+  document.getElementById('email-lbl').textContent = isEn ? 'Client email address' : 'E-postadresse til klient';
+  document.getElementById('send-btn-txt').textContent = isEn ? 'Send report' : 'Send rapport';
+  document.getElementById('copy-btn-txt').textContent = isEn ? 'Copy report' : 'Kopier rapport';
+  document.getElementById('reset-btn').textContent = isEn ? '↺ New assessment' : '↺ Ny vurdering';
+  document.getElementById('email-input').placeholder = isEn ? 'client@company.com' : 'klient@bedrift.no';
+}
+
+async function runAnalysis() {
+  const name = document.getElementById('f-name').value.trim();
+  const domain = document.getElementById('f-domain').value.trim();
+  const size = document.getElementById('f-size').value;
+  const systems = document.getElementById('f-systems').value.trim();
+  const incidents = document.getElementById('f-incidents').value.trim();
+  if (!name || !domain || !size || !systems) {
+    alert(lang === 'en' ? 'Please fill in all required fields.' : 'Vennligst fyll inn alle obligatoriske felt.');
+    return;
+  }
+  lastFormData = { name, domain, size, systems, incidents };
+  document.getElementById('form-area').style.display = 'none';
+  document.getElementById('loading-area').style.display = 'block';
+  const msgs = lang === 'en'
+    ? ['Analyzing security profile...','Checking domain exposure...','Evaluating system risk...','Generating report...']
+    : ['Analyserer sikkerhetsprofil...','Sjekker domenesårbarhet...','Vurderer systemrisiko...','Genererer rapport...'];
+  let mi = 0;
+  document.getElementById('loading-msg').textContent = msgs[0];
+  const iv = setInterval(() => { mi++; document.getElementById('loading-msg').textContent = msgs[mi % msgs.length]; }, 1800);
+
+  const isEn = lang === 'en';
+  const prompt = isEn
+    ? `You are a cybersecurity expert. Analyze this company and respond ONLY with a valid JSON object, no markdown, no backticks:\n{"score":<0-100>,"level":"<Low risk|Medium risk|High risk>","summary":"<2-3 sentence assessment>","categories":[{"name":"Network security","score":<0-100>,"comment":"<short>"},{"name":"Human risk","score":<0-100>,"comment":"<short>"},{"name":"System vulnerability","score":<0-100>,"comment":"<short>"},{"name":"Incident history","score":<0-100>,"comment":"<short>"},{"name":"Access control","score":<0-100>,"comment":"<short>"}]}\nCompany: ${name}, Domain: ${domain}, Size: ${size}, Systems: ${systems}, Incidents: ${incidents || 'None'}`
+    : `Du er en cybersikkerhetsekspert. Analyser denne bedriften og svar KUN med et gyldig JSON-objekt, ingen markdown, ingen backticks:\n{"score":<0-100>,"level":"<Lav risiko|Middels risiko|Høy risiko>","summary":"<2-3 setninger>","categories":[{"name":"Nettverkssikkerhet","score":<0-100>,"comment":"<kort>"},{"name":"Menneskelig risiko","score":<0-100>,"comment":"<kort>"},{"name":"Systemsårbarhet","score":<0-100>,"comment":"<kort>"},{"name":"Hendelseshistorikk","score":<0-100>,"comment":"<kort>"},{"name":"Tilgangskontroll","score":<0-100>,"comment":"<kort>"}]}\nBedrift: ${name}, Domene: ${domain}, Størrelse: ${size}, Systemer: ${systems}, Hendelser: ${incidents || 'Ingen'}`;
+
+  try {
+    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${API_KEY}`
+      },
+      body: JSON.stringify({ model: 'llama-3.3-70b-versatile', max_tokens: 1000, messages: [{ role: 'user', content: prompt }] })
+    });
+    const data = await res.json();
+    clearInterval(iv);
+    const raw = data.choices[0].message.content;
+    const r = JSON.parse(raw.replace(/```json|```/g, '').trim());
+    lastResult = r;
+    assessments.push({ name, domain, score: r.score, level: r.level, date: new Date().toLocaleDateString('nb-NO') });
+    showResult(r, name, domain);
+  } catch (e) {
+    clearInterval(iv);
+    document.getElementById('loading-area').style.display = 'none';
+    document.getElementById('form-area').style.display = 'block';
+    alert(lang === 'en' ? 'Analysis failed. Check your API key and try again.' : 'Analyse feilet. Sjekk API-nøkkelen og prøv igjen.');
+  }
+  document.getElementById('loading-area').style.display = 'none';
+}
+
+function showResult(r, name, domain) {
+  const sc = r.score;
+  const color = sc >= 70 ? '#4ade80' : sc >= 40 ? '#fbbf24' : '#f87171';
+  const isEn = lang === 'en';
+  const catRows = r.categories.map(c => {
+    const cc = c.score >= 70 ? '#4ade80' : c.score >= 40 ? '#fbbf24' : '#f87171';
+    return `<div class="cat-row">
+      <div class="cat-header">
+        <span class="cat-name">${c.name}</span>
+        <div class="cat-bar-bg"><div class="cat-bar" style="width:${c.score}%;background:${cc}"></div></div>
+        <span class="cat-score" style="color:${cc}">${c.score}</span>
+      </div>
+      <div class="cat-comment">${c.comment}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('result-content').innerHTML = `
+    <div class="score-wrap">
+      <p style="font-size:13px;color:#7a8099;margin-bottom:.75rem">${name} · ${domain}</p>
+      <div class="score-ring" style="border-color:${color}">
+        <span class="score-num" style="color:${color}">${sc}</span>
+        <span class="score-sub">/100</span>
+      </div>
+      <p class="score-level" style="color:${color}">${r.level}</p>
+      <p class="score-summary">${r.summary}</p>
+    </div>
+    <div style="border-top:1px solid #1e2535;padding-top:1rem;margin-top:.5rem">
+      <p style="font-size:15px;font-weight:600;color:#fff;margin-bottom:1rem">${isEn ? 'Category breakdown' : 'Kategorioversikt'}</p>
+      ${catRows}
+    </div>`;
+  document.getElementById('result-area').style.display = 'block';
+  document.getElementById('send-status').textContent = '';
+}
+
+function buildReport() {
+  if (!lastResult || !lastFormData) return '';
+  const r = lastResult; const d = lastFormData;
+  const isEn = lang === 'en';
+  const date = new Date().toLocaleDateString(isEn ? 'en-GB' : 'nb-NO');
+  const cats = r.categories.map(c => `  ${c.name}: ${c.score}/100\n  ${c.comment}`).join('\n\n');
+  return isEn
+    ? `CYBERSECURITY ASSESSMENT REPORT\nGenerated: ${date}\n\nCompany: ${d.name}\nDomain: ${d.domain}\nSize: ${d.size}\n\nOVERALL SCORE: ${r.score}/100 — ${r.level}\n\n${r.summary}\n\nCATEGORY BREAKDOWN:\n${cats}\n\n---\nGenerated by CyberGuard AI (powered by Groq)`
+    : `SIKKERHETSVURDERINGSRAPPORT\nGenerert: ${date}\n\nBedrift: ${d.name}\nDomene: ${d.domain}\nStørrelse: ${d.size} ansatte\n\nSAMLET SCORE: ${r.score}/100 — ${r.level}\n\n${r.summary}\n\nKATEGORIOVERSIKT:\n${cats}\n\n---\nGenerert av CyberGuard AI (powered by Groq)`;
+}
+
+function sendEmail() {
+  const email = document.getElementById('email-input').value.trim();
+  const isEn = lang === 'en';
+  if (!email || !email.includes('@')) { document.getElementById('send-status').textContent = isEn ? 'Please enter a valid email address.' : 'Vennligst skriv inn en gyldig e-postadresse.'; return; }
+  const subject = isEn ? `Cybersecurity Assessment — ${lastFormData.name} (${lastResult.score}/100)` : `Sikkerhetsvurdering — ${lastFormData.name} (${lastResult.score}/100)`;
+  window.open(`mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(buildReport())}`, '_blank');
+  document.getElementById('send-status').textContent = isEn ? 'Email client opened.' : 'E-postklient åpnet.';
+  showToast(isEn ? 'Email draft opened!' : 'E-postutkast åpnet!');
+}
+
+function copyReport() {
+  const isEn = lang === 'en';
+  navigator.clipboard.writeText(buildReport()).then(() => {
+    document.getElementById('send-status').textContent = isEn ? 'Copied to clipboard!' : 'Kopiert til utklippstavle!';
+    showToast(isEn ? 'Copied!' : 'Kopiert!');
+  });
+}
+
+function resetForm() {
+  document.getElementById('result-area').style.display = 'none';
+  document.getElementById('form-area').style.display = 'block';
+  ['f-name','f-domain','f-systems','f-incidents'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-size').value = '';
+  document.getElementById('email-input').value = '';
+  lang = 'no'; lastResult = null; lastFormData = null;
+}
+
+function checkPin() {
+  if (document.getElementById('pin-input').value === PIN) {
+    document.getElementById('pin-area').style.display = 'none';
+    document.getElementById('dash-area').style.display = 'block';
+    renderDash();
+  }
+}
+
+function renderDash() {
+  document.getElementById('d-total').textContent = assessments.length;
+  document.getElementById('d-high').textContent = assessments.filter(a => a.score >= 70).length;
+  document.getElementById('d-low').textContent = assessments.filter(a => a.score < 40).length;
+  const list = document.getElementById('client-list');
+  if (!assessments.length) { list.innerHTML = '<p style="font-size:13px;color:#7a8099">Ingen vurderinger ennå.</p>'; return; }
+  list.innerHTML = assessments.map(a => {
+    const bc = a.score >= 70 ? 'badge-high' : a.score >= 40 ? 'badge-mid' : 'badge-low';
+    const lvl = a.score >= 70 ? 'Lav risiko' : a.score >= 40 ? 'Middels risiko' : 'Høy risiko';
+    return `<div class="client-row"><div><p style="font-weight:600">${a.name}</p><p style="font-size:12px;color:#7a8099">${a.domain} · ${a.date}</p></div><div style="display:flex;align-items:center;gap:10px"><span style="font-weight:700">${a.score}/100</span><span class="badge ${bc}">${lvl}</span></div></div>`;
+  }).join('');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2500);
+}
+</script>
+</body>
+</html>
